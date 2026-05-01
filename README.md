@@ -1,15 +1,47 @@
-# Termux Lab en Samsung Galaxy S7 Edge
+# Termux Lab en Android
 
-Documentacion inicial para reutilizar un Samsung Galaxy S7 Edge con la pantalla negra como entorno liviano de programacion y experimentos, usando Termux, code-server y Python.
+Documentacion inicial para reutilizar un telefono Android antiguo como entorno liviano de programacion y experimentos, usando Termux, code-server, Python y Git.
 
-La idea del proyecto es convertir el telefono en una maquina de pruebas accesible desde la computadora, sin depender de la pantalla fisica del equipo.
+La idea del proyecto es convertir un dispositivo que ya no se usa como telefono principal en una maquina de pruebas accesible desde la computadora, sin depender demasiado de la pantalla fisica del equipo.
 
 ## Hardware y contexto
 
-- Dispositivo: Samsung Galaxy S7 Edge.
-- Estado: modulo/pantalla roto, pantalla totalmente negra.
-- Objetivo inicial: programar en Python y hacer pequenos experimentos desde Termux.
+- Dispositivo: telefono Android antiguo.
+- Estado: pantalla rota, danada o dificil de usar.
+- Objetivo inicial: programar en Python, usar Git y hacer pequenos experimentos desde Termux.
 - Interfaz de trabajo: `scrcpy` para controlar/ver el telefono desde la computadora y `code-server` para usar VS Code en el navegador.
+
+## Que esperar de este entorno
+
+Termux permite trabajar en Android con un entorno parecido a Linux. Para aprender y experimentar es muy util, pero no es exactamente una distribucion Linux completa.
+
+Cosas que deberian funcionar bien:
+
+- Python, `pip` y entornos virtuales.
+- Git, SSH, `curl`, `wget` y herramientas de terminal.
+- Scripts, pequenos servidores locales, APIs de prueba y automatizaciones simples.
+- code-server para editar desde el navegador con una experiencia similar a VS Code.
+
+Limitaciones normales:
+
+- Android no usa la misma estructura interna que una distro Linux clasica.
+- No hay `systemd` ni servicios tradicionales de Linux.
+- Algunos paquetes de Python con dependencias nativas pueden fallar si se instalan solo con `pip`.
+- Conviene instalar primero paquetes disponibles en Termux con `pkg`.
+- Docker y contenedores suelen no estar disponibles en Android sin root, kernel compatible y configuracion adicional.
+- El rendimiento depende mucho del hardware del telefono.
+- Android puede pausar o cerrar procesos si aplica ahorro de bateria.
+
+Para este repo, la forma correcta de pensarlo es: laboratorio Linux-like sobre Android, ideal para aprender, probar ideas y reutilizar hardware.
+
+## Privacidad del repo
+
+Como este repo puede ser publico, evitar incluir:
+
+- Modelo exacto del telefono si no es necesario.
+- Numeros de serie, capturas con datos personales o nombres de redes Wi-Fi.
+- IPs reales de redes propias.
+- Tokens, claves SSH privadas, contrasenas o archivos de configuracion sensibles.
 
 ## Requisitos
 
@@ -85,7 +117,7 @@ Desde el navegador del propio telefono:
 http://localhost:8080
 ```
 
-Como la pantalla esta negra, se puede abrir y controlar el navegador usando `scrcpy` desde la computadora.
+Si la pantalla esta rota o no se puede usar comodamente, se puede abrir y controlar el navegador usando `scrcpy` desde la computadora.
 
 ## 7. Acceder y controlar desde la computadora con scrcpy
 
@@ -100,7 +132,7 @@ Que hace cada opcion:
 - `--turn-screen-off`: mantiene apagada la pantalla fisica del telefono mientras se refleja la imagen en la computadora.
 - `-K`: usa teclado UHID, equivalente a `--keyboard=uhid`; ayuda a usar el teclado fisico de la computadora y evita que el teclado virtual moleste.
 
-Con la ventana de scrcpy abierta, se puede manejar el telefono aunque la pantalla fisica este negra.
+Con la ventana de scrcpy abierta, se puede manejar el telefono aunque la pantalla fisica no sea usable.
 
 ## 8. Acceder a code-server desde el navegador de la computadora
 
@@ -117,7 +149,7 @@ http://IP_DEL_TELEFONO:8080
 Por ejemplo:
 
 ```text
-http://192.168.1.50:8080
+http://192.168.1.xxx:8080
 ```
 
 En Termux se puede intentar ver la IP con:
@@ -235,6 +267,36 @@ Si no existe el paquete en Termux, instalar con `pip` dentro de un entorno virtu
 pip install nombre_del_paquete
 ```
 
+## 13. Instalar Git en Termux
+
+Instalar Git y OpenSSH:
+
+```bash
+pkg install git openssh -y
+```
+
+Verificar:
+
+```bash
+git --version
+ssh -V
+```
+
+Configurar nombre y email. Usar datos genericos o los mismos que se usen en GitHub:
+
+```bash
+git config --global user.name "Tu Nombre"
+git config --global user.email "tu-email@example.com"
+```
+
+Ver la configuracion:
+
+```bash
+git config --global --list
+```
+
+Para trabajar con GitHub, conviene usar SSH o un token personal. No guardar tokens, claves privadas ni contrasenas dentro del repo.
+
 ## Estructura sugerida del repo
 
 ```text
@@ -283,6 +345,12 @@ Crear entorno virtual:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
+```
+
+Instalar Git:
+
+```bash
+pkg install git openssh -y
 ```
 
 ## Troubleshooting
